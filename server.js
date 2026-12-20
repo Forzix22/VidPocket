@@ -38,11 +38,51 @@ function body(req) {
     req.on('error', reject);
   });
 }
+function classifyYtdlpError(stderr, timedOut) {
+  if (timedOut) return ['timeout', 'Платформа отвечает слишком долго. Попробуйте позже.'];
+  if (/not a bot|sign in|login required|log in|cookies/i.test(stderr)) {
+    return ['login_required', 'Платформа ограничила доступ с сервера или требует входа. Попробуйте другое публичное видео.'];
+  }
+  if (/HTTP Error 403|Forbidden|IP address|too many requests|HTTP Error 429/i.test(stderr)) {
+    return ['platform_blocked', 'Платформа ограничила запросы с сервера. Попробуйте позже.'];
+  }
+  if (/video unavailable|private video|not available|removed|does not exist/i.test(stderr)) {
+    return ['unavailable', 'Видео недоступно или имеет ограничения доступа.'];
+  }
+  if (/javascript runtime|js runtime|challenge|yt-dlp-ejs/i.test(stderr)) {
+    return ['runtime', 'Серверу не удалось обработать видео. Попробуйте позже.'];
+  }
+  return ['extractor_error', 'Не удалось обработать ссылку. Проверьте доступность видео и попробуйте позже.'];
+}
+function youtubeVideoId(target) {
+  const u = new URL(target);
+  const host = u.hostname.toLowerCase();
+  let id;
+  if (host === 'youtu.be') id = u.pathname.split('/')[1];
+  else if (host === 'youtube.com' || host.endsWith('.youtube.com') || host === 'youtube-nocookie.com' || host.endsWith('.youtube-nocookie.com')) {
+    const parts = u.pathname.split('/');
+    id = ['shorts', 'live', 'embed'].includes(parts[1]) ? parts[2] : u.searchParams.get('v');
+  }
+  return typeof id === 'string' && /^[A-Za-z0-9_-]{11}$/.test(id) ? id : null;
+}
+async function youtubeMetadata(target) {
+  const id = youtubeVideoId(target);
+  if (!id) return null;
+  const canonical = 'https://www.youtube.com/watch?v=' + id;
+  const endpoint = 'https://www.youtube.com/oembed?format=json&url=' + encodeURIComponent(canonical);
+  try {
+    const response = await fetch(endpoint, { signal: AbortSignal.timeout(8000), redirect: 'error' });
+    if (!response.ok) return null;
+    const data = await response.json();
+    if (typeof data.title !== 'string') return null;
+    return { title: data.title, thumbnail: data.thumbnail_url, platform: 'Youtube', url: canonical };
+  } catch { return null; }
+}
 function run(args, onData, timeout = 0) {
   return new Promise((resolve, reject) => {
-    const child = spawn(executable, ['--ignore-config', '--no-playlist', '--no-warnings', '--js-runtimes', 'node', ...args], { windowsHide: true });
-    let out = '', err = '', timer;
-    if (timeout) timer = setTimeout(() => child.kill(), timeout);
+    const child = spawn(executable, ['--ignore-config', '--no-playlist', '--no-warnings', '--js-runtimes', 'node', '--socket-timeout', '12', '--retries', '1', '--extractor-retries', '1', ...args], { windowsHide: true });
+    let out = '', err = '', timer, timedOut = false;
+    if (timeout) timer = setTimeout(() => { timedOut = true; child.kill(); }, timeout);
     child.stdout.on('data', b => {
       const s = b.toString();
       if (onData) onData(s);
@@ -53,7 +93,11 @@ function run(args, onData, timeout = 0) {
     child.on('close', code => {
       clearTimeout(timer);
       if (code === 0) resolve(out);
-      else reject(new Error(err.includes('Sign in') ? 'Платформа требует входа в аккаунт. Выберите публичное видео.' : 'Не удалось обработать ссылку. Проверьте доступность видео и версию yt-dlp.'));
+      else {
+        const [reason, message] = classifyYtdlpError(err, timedOut);
+        console.warn('yt-dlp failed:', reason, 'exit:', code);
+        reject(new Error(message));
+      }
     });
   });
 }
@@ -104,6 +148,8 @@ const server = http.createServer(async (req, res) => {
       const target = validUrl(data.url);
       if (!target) return json(res, 400, { error: 'Введите ссылку на поддерживаемую платформу.' });
       if (url.pathname === '/api/analyze') {
+        const youtube = await youtubeMetadata(target);
+        if (youtube) return json(res, 200, youtube);
         if (analyses >= 3) return json(res, 429, { error: 'Сервер занят. Попробуйте позже.' });
         analyses++;
         let raw;
