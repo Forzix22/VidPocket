@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f4ff">
+  <title>VidPocket — скачивание видео и аудио</title>
+  <meta name="description" content="VidPocket — загрузчик видео с YouTube, TikTok, Instagram и Vimeo. Вставьте ссылку, выберите качество видео или формат MP3.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="VidPocket">
+  <meta property="og:title" content="VidPocket — скачивание видео и аудио">
+  <meta property="og:description" content="Скачивайте видео и аудио по ссылке с популярных платформ.">
+  <meta name="robots" content="index,follow">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="header">
+    <div class="wrap header-inner">
+      <a class="brand" href="/" aria-label="VidPocket, главная"><span class="brand-mark"><svg viewBox="0 0 32 32" fill="none"><path d="M16 5v15m-6-6 6 6 6-6M7 23v3h18v-3" stroke="white" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>VidPocket<span class="brand-dot">.</span></a>
+      <nav><a class="active" href="#download">Загрузчик</a><a href="#how">Как это работает</a><a href="#faq">FAQ</a></nav>
+      <button class="history-btn" id="historyBtn"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8m0-5v5h5m4-2v6l4 2"/></svg><span>История</span></button>
+    </div>
+  </header>
+  <main>
+    <section class="hero" id="download">
+      <div class="wrap">
+        <div class="hero-grid">
+          <div class="hero-copy">
+            <div class="eyebrow"><span class="spark">✦</span> ВИДЕОЗАГРУЗЧИК</div>
+            <h1>Скачивайте видео<br><em>в пару кликов.</em></h1>
+            <p class="lead">Сохраняйте любимые видео и аудио с YouTube и других платформ в удобном формате.</p>
+          </div>
+          <div class="art" aria-hidden="true"><img src="/hero.svg" alt=""></div>
+        </div>
+        <div class="download-card">
+          <div class="card-title"><span class="link-icon"><svg viewBox="0 0 24 24"><path d="m10 13 4-4m-6 6-1 1a4 4 0 0 1-6-6l4-4a4 4 0 0 1 6 0m2 3 1-1a4 4 0 0 1 6 6l-4 4a4 4 0 0 1-6 0" transform="translate(2 1)"/></svg></span><div><h2>Ссылка на видео</h2><p>Вставьте URL видео, чтобы начать</p></div></div>
+          <form id="urlForm">
+            <div class="input-wrap"><svg viewBox="0 0 24 24"><path d="m10 13 4-4m-6 6-1 1a4 4 0 0 1-6-6l4-4a4 4 0 0 1 6 0m2 3 1-1a4 4 0 0 1 6 6l-4 4a4 4 0 0 1-6 0" transform="translate(2 1)"/></svg><input id="url" type="url" placeholder="https://www.youtube.com/watch?v=..." required><button type="button" id="paste">Вставить</button></div>
+            <button class="primary" id="analyze" type="submit">Найти видео <span>→</span></button>
+          </form>
+          <div id="notice" role="status" hidden></div>
+          <div id="result" hidden>
+            <div class="result-info"><img id="thumb" alt="" hidden><div><strong id="videoTitle"></strong><p id="videoMeta"></p></div></div>
+            <div class="result-actions"><label for="quality">Формат</label><select id="quality"><option value="1080">MP4 · до 1080p</option><option value="720">MP4 · до 720p</option><option value="480">MP4 · до 480p</option><option value="audio">MP3 · аудио</option></select><button class="primary" id="downloadBtn">Скачать ↓</button></div>
+          </div>
+        </div>
+        <div class="platforms"><span class="platform-label">ПОДДЕРЖИВАЕМ</span><div class="platform-list">
+          <span><b class="yt">▶</b> YouTube</span><span><b class="tt">♪</b> TikTok</span><span><b class="ig">◎</b> Instagram</span><span><b class="vi">v</b> Vimeo</span><span class="more">+ другие</span>
+        </div></div>
+      </div>
+    </section>
+    <section class="how wrap" id="how">
+      <div class="section-head"><div class="small-label">ПРОСТОЙ ПРОЦЕСС</div><h2>Как это работает</h2><p>Всего три шага до сохранённого видео.</p></div>
+      <div class="steps">
+        <article><span class="step-icon">↗</span><span class="number">01</span><h3>Скопируйте ссылку</h3><p>Откройте видео на платформе и скопируйте его адрес.</p></article>
+        <article><span class="step-icon">▣</span><span class="number">02</span><h3>Вставьте URL</h3><p>Добавьте ссылку в поле и нажмите «Найти видео».</p></article>
+        <article><span class="step-icon">↓</span><span class="number">03</span><h3>Выберите формат</h3><p>Укажите качество видео или MP3 и сохраните файл.</p></article>
+      </div>
+    </section>
+    <section class="faq wrap" id="faq"><div class="small-label">ВОПРОСЫ И ОТВЕТЫ</div><h2>FAQ</h2>
+      <details><summary>Какие платформы поддерживаются?</summary><p>YouTube, TikTok, Instagram, Vimeo, Twitch, Facebook, X, Reddit, Dailymotion и SoundCloud. Доступность зависит от платформы и версии yt-dlp.</p></details>
+      <details><summary>Можно ли скачать только звук?</summary><p>Да. После поиска выберите MP3 в списке форматов.</p></details>
+      <details><summary>Где хранятся файлы?</summary><p>Готовые файлы сохраняются в папке downloads на этом компьютере. Используйте сервис только для материалов, которые вы вправе скачивать.</p></details>
+    </section>
+  </main>
+  <footer class="wrap">VidPocket · Локальный загрузчик видео</footer>
+  <dialog id="history"><div class="dialog-head"><h2>История загрузок</h2><button id="closeHistory" aria-label="Закрыть">×</button></div><div id="historyList"></div><button id="clearHistory" class="secondary">Очистить историю</button></dialog>
+  <script src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+{
+  "name": "vidpocket",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Local video downloader",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=20" }
+}

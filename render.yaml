@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: vidpocket
+    runtime: node
+    plan: free
+    buildCommand: bash build-render.sh
+    startCommand: npm start
+    healthCheckPath: /healthz
+    envVars:
+      - key: HOST
+        value: 0.0.0.0
+      - key: NODE_VERSION
+        value: 24.11.1
